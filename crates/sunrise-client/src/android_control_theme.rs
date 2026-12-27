@@ -2106,11 +2106,16 @@ pub enum ThemePreset {
     SolarGold,
     SakuraRose,
     DaylightFrost,
+    Christmas,
+    NewYear,
+    Valentine,
+    Easter,
+    Halloween,
     Custom,
 }
 
 impl ThemePreset {
-    pub const ALL: [Self; 8] = [
+    pub const ALL: [Self; 13] = [
         Self::ObsidianViolet,
         Self::CyberCyan,
         Self::EmeraldForest,
@@ -2118,6 +2123,11 @@ impl ThemePreset {
         Self::SolarGold,
         Self::SakuraRose,
         Self::DaylightFrost,
+        Self::Christmas,
+        Self::NewYear,
+        Self::Valentine,
+        Self::Easter,
+        Self::Halloween,
         Self::Custom,
     ];
 
@@ -2130,6 +2140,11 @@ impl ThemePreset {
             Self::SolarGold => "Solar Gold",
             Self::SakuraRose => "Sakura Rose",
             Self::DaylightFrost => "Daylight Frost",
+            Self::Christmas => "Christmas",
+            Self::NewYear => "New Year",
+            Self::Valentine => "Valentine's",
+            Self::Easter => "Easter",
+            Self::Halloween => "Halloween",
             Self::Custom => "Custom Theme",
         }
     }
@@ -2143,6 +2158,11 @@ impl ThemePreset {
             Self::SolarGold => "Dark bronze with radiant amber",
             Self::SakuraRose => "Twilight plum with blossom pink",
             Self::DaylightFrost => "High-contrast Material 3 light",
+            Self::Christmas => "Pine night with holly red",
+            Self::NewYear => "Midnight navy with gold sparks",
+            Self::Valentine => "Deep wine with rose red",
+            Self::Easter => "Soft violet with spring yellow",
+            Self::Halloween => "Haunted purple with pumpkin",
             Self::Custom => "Personalized colors & gradients",
         }
     }
@@ -2170,6 +2190,21 @@ impl ThemePreset {
             ),
             Self::DaylightFrost => (
                 0xF3F1FA, 0xFFFFFF, 0x6750A4, 0xEDE8FA, 0xF5F2FC, 0xE4DDF8, true,
+            ),
+            Self::Christmas => (
+                0x0B1712, 0x14281F, 0xEF4444, 0x0F2A1E, 0x2A1518, 0x07100C, false,
+            ),
+            Self::NewYear => (
+                0x0B0E1F, 0x151A33, 0xFACC15, 0x131A3D, 0x2A1840, 0x070914, false,
+            ),
+            Self::Valentine => (
+                0x1C0C14, 0x2B1420, 0xFB7185, 0x2F0F1F, 0x421627, 0x12080D, false,
+            ),
+            Self::Easter => (
+                0x141221, 0x211E36, 0xFDE68A, 0x1D2A3A, 0x2C2145, 0x0F0D19, false,
+            ),
+            Self::Halloween => (
+                0x120C18, 0x1F1528, 0xF97316, 0x1E0F2E, 0x2E160F, 0x0B0710, false,
             ),
         }
     }
@@ -2837,6 +2872,17 @@ mod tests {
         draw_boot_log(&atlas, &mut batch, &[]);
         assert!(batch.vertices.is_empty() && batch.patches.is_empty());
         reset_atlas();
+    }
+
+    #[test]
+    fn every_theme_preset_keeps_text_and_accent_readable() {
+        for preset in ThemePreset::ALL {
+            let mut cfg = LauncherThemeConfig::default();
+            cfg.apply_preset(preset);
+            let theme = cfg.resolve();
+            assert_ne!(theme.text_primary, theme.bg_solid, "{preset:?}");
+            assert_ne!(theme.accent, theme.surface, "{preset:?}");
+        }
     }
 
     #[test]

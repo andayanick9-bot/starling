@@ -4230,19 +4230,25 @@ impl Launcher {
                 };
                 let theme_cfg = self.catalog.config.theme.clone();
                 let resolved = theme_cfg.resolve();
+                // The preset grid grows with the list; the offsets below it move with it.
+                let p_cols = if compact { 2 } else { 4 };
+                let p_gap = 8.0;
+                let p_h = 54.0;
+                let p_rows = ThemePreset::ALL.len().div_ceil(p_cols);
+                let grid_extra = p_rows.saturating_sub(8 / p_cols) as f32 * (p_h + p_gap);
                 let total_h = if theme_cfg.background_mode == BackgroundMode::Gradient {
                     690.0
                 } else {
                     580.0
-                };
+                } + grid_extra;
                 let extra_ime = if ime_top_dp.is_some() { 200.0 } else { 0.0 };
                 let max_scroll = (total_h + extra_ime - (list_bottom - list_top)).max(0.0);
                 if let Some(ime_y) = ime_top_dp {
                     let target_row_y = match self.catalog.editing {
-                        Some("theme_accent") => Some(list_top + 320.0),
-                        Some("theme_bg" | "theme_surface") => Some(list_top + 404.0),
+                        Some("theme_accent") => Some(list_top + 320.0 + grid_extra),
+                        Some("theme_bg" | "theme_surface") => Some(list_top + 404.0 + grid_extra),
                         Some("theme_grad_start" | "theme_grad_mid" | "theme_grad_end") => {
-                            Some(list_top + 532.0)
+                            Some(list_top + 532.0 + grid_extra)
                         }
                         _ => None,
                     };
@@ -4415,7 +4421,7 @@ impl Launcher {
                 }
                 cy += 50.0;
 
-                // 3. Preset Themes Grid (8 Presets: 2 rows x 4 columns on wide, or 4 rows x 2 columns on compact)
+                // 3. Preset Themes Grid (4 columns on wide, 2 on compact)
                 ui.text(
                     Face::SemiBold,
                     12.5,
@@ -4425,11 +4431,7 @@ impl Launcher {
                     "PRESET THEMES",
                 );
                 cy += 22.0;
-                let p_cols = if compact { 2 } else { 4 };
-                let p_gap = 8.0;
                 let p_w = (content_w - p_gap * (p_cols as f32 - 1.0)) / p_cols as f32;
-                let p_h = 54.0;
-                let p_rows = ThemePreset::ALL.len().div_ceil(p_cols);
                 for (idx, preset) in ThemePreset::ALL.into_iter().enumerate() {
                     let col = idx % p_cols;
                     let row = idx / p_cols;

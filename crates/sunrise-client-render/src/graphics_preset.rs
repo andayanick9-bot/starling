@@ -121,6 +121,24 @@ fn table(preset: Preset) -> Option<Table> {
             fxaa: true,
             dither_cutout_mips: true,
         },
+        // Players stay visible as far as vanilla draws them.
+        Preset::Pvp => Table {
+            render_distance: 8,
+            simulation_distance: 6,
+            clouds: "false",
+            particles: 2,
+            entity_shadows: false,
+            biome_blend: 0,
+            mipmap_levels: 2,
+            entity_distance: 1.0,
+            cutout_leaves: true,
+            weather_radius: 3,
+            lod_distance: 0,
+            opaque_ice: false,
+            resolution_scale: 100,
+            fxaa: false,
+            dither_cutout_mips: false,
+        },
         Preset::Custom => return None,
     })
 }

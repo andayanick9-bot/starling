@@ -96,13 +96,16 @@ pub enum Preset {
     Balanced,
     Quality,
     Ultra,
+    /// Steady frames and a clear view for fighting other players (`preset::table`).
+    Pvp,
     #[default]
     Custom,
 }
 impl Preset {
-    pub const ALL: [Preset; 6] = [
+    pub const ALL: [Preset; 7] = [
         Preset::FullPerformance,
         Preset::Performance,
+        Preset::Pvp,
         Preset::Balanced,
         Preset::Quality,
         Preset::Ultra,
@@ -115,6 +118,7 @@ impl Preset {
             Preset::Balanced => "balanced",
             Preset::Quality => "quality",
             Preset::Ultra => "ultra",
+            Preset::Pvp => "pvp",
             Preset::Custom => "custom",
         }
     }
@@ -125,6 +129,7 @@ impl Preset {
             Preset::Balanced => "Balanced",
             Preset::Quality => "Quality",
             Preset::Ultra => "Ultra",
+            Preset::Pvp => "PvP",
             Preset::Custom => "Custom",
         }
     }
@@ -2283,6 +2288,13 @@ mod tests {
         for text in ["farDetail:full\n", "farDetail:other\n", ""] {
             assert_eq!(Graphics::parse(text).far_detail, FarDetail::Full);
         }
+    }
+
+    #[test]
+    fn the_pvp_preset_thins_particles_but_keeps_players_visible_at_range() {
+        let mut s = crate::settings::Settings::default();
+        apply_preset(Preset::Pvp, &mut s);
+        assert_eq!((s.particles, s.entity_distance), (2, 1.0));
     }
 
     #[test]
